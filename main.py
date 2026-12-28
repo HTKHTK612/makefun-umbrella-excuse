@@ -1,17 +1,20 @@
-"""make.fun Minis entry: Your Umbrella Broke in the Rain.
+#!/usr/bin/env python3
+"""Entry program for a make.fun one-sentence excuse contest.
 
-Writes the umbrella's one-sentence excuse to /output/entry.txt (UTF-8,
-single line, single trailing newline). If /output cannot be created or
-written (e.g. when running locally outside the judging environment),
-falls back to ./output/entry.txt next to this file for inspection.
+Contest: Your Umbrella Broke in the Rain: One Sentence, Its Funniest Excuse
+Page: https://make.fun/bounty/u-zbgdsb-your-umbrella-broke-in-the-rain-one-sentence-19e775a1
 
-Contest: https://make.fun/bounty/u-zbgdsb-your-umbrella-broke-in-the-rain-one-sentence-19e775a1
-Limit: one sentence, at most 200 characters, in the umbrella's own voice.
+The brief asks for a single sentence, no longer than 200 characters,
+spoken as if the umbrella itself were explaining why it gave up.
+This script stores that sentence and writes it, UTF-8 encoded and
+followed by one newline, to /output/entry.txt. When that location is
+not writable (for instance during a local check), it uses a nearby
+output/entry.txt instead so the result can still be looked at.
 """
 
 from pathlib import Path
 
-# The confirmed entry sentence (128 characters, single line).
+# The selected sentence: 128 characters, told in the umbrella's voice.
 ENTRY = (
     "I survived a hundred drizzles for you, but that sideways gust hit me "
     "mid-meeting commute and my ribs filed for early retirement."
@@ -19,9 +22,8 @@ ENTRY = (
 
 
 def write_entry() -> Path:
-    """Validate the entry format, then write it with a local fallback."""
-    # Guard the contest format before writing anything:
-    # exactly one line, and no more than 200 characters.
+    """Check the format rules, then save the sentence to disk."""
+    # One line only, and inside the 200-character ceiling.
     assert "\n" not in ENTRY and "\r" not in ENTRY, "entry must be one line"
     assert 1 <= len(ENTRY) <= 200, "entry must be 1-200 characters"
 
@@ -31,7 +33,7 @@ def write_entry() -> Path:
         primary.write_text(ENTRY + "\n", encoding="utf-8")
         return primary
     except OSError:
-        # Local fallback: keep the same relative layout for inspection.
+        # Fallback for local runs where /output is unavailable.
         fallback = Path(__file__).resolve().parent / "output" / "entry.txt"
         fallback.parent.mkdir(parents=True, exist_ok=True)
         fallback.write_text(ENTRY + "\n", encoding="utf-8")
